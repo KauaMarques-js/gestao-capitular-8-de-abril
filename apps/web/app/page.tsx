@@ -316,7 +316,7 @@ function Workspace({actor,onExit}:{actor:Actor;onExit:()=>void}){
   return <div className="shell">
     <a className="skip-link" href="#workspace-content">Ir para o conteúdo</a>
     <aside>
-      <div className="brand"><img src="/brand/brasao-capitulo-8-de-abril.png" alt=""/><div><strong>8 de Abril</strong><small>Capítulo nº 954</small></div></div>
+      <div className="brand"><img src="/brand/brasao-capitulo-transparente.png" alt=""/><div><strong>8 de Abril</strong><small>Capítulo nº 954</small></div></div>
       <button className="menu-toggle" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={()=>setMenuOpen(v=>!v)}>Menu</button>
       <nav id="workspace-nav" aria-label="Navegação principal" data-open={menuOpen}>
         {allowed.map(m=><button key={m.title} aria-current={page===m.title?'page':undefined} onClick={()=>changePage(m.title)}>{m.title}</button>)}

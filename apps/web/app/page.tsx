@@ -49,8 +49,6 @@ export default function Home() {
     catch(e){setLoginError(e instanceof Error?e.message:'Falha de autenticação.');}finally{setLogging(false);}
   }
   if(!actor)return <main className="login-page">
-    <img className="login-watermark" src="/brand/cabecalho-capitulo-8-de-abril.jpg" width={1287} height={389}
-      alt="" aria-hidden="true" fetchPriority="high"/>
     <div className="login-card">
       <section className="login-identity" aria-labelledby="login-title">
         <p className="login-chapter">Capítulo nº 954 · Cuiabá</p>
@@ -66,6 +64,9 @@ export default function Home() {
           <button type="submit" disabled={logging} className="primary">{logging?'Entrando…':'Entrar'}</button>
         </form>}
       </section>
+      <div className="login-imprint" aria-hidden="true">
+        <img className="login-watermark" src="/brand/cabecalho-capitulo-8-de-abril.jpg" width={1287} height={389} alt=""/>
+      </div>
     </div>
   </main>;
   return <Workspace actor={actor} onExit={exit}/>;

@@ -48,23 +48,66 @@ td{overflow-wrap:anywhere}
 label:has(>textarea){grid-column:1/-1}
 textarea{resize:vertical}
 .brand img{border-radius:4px}
-.login-page{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100svh;max-width:none;padding:32px;background:var(--paper)}
-.login-watermark{position:absolute;z-index:-1;top:calc(64% + 28px);left:50%;width:min(96%,1287px);height:auto;transform:translate(-50%,-50%);opacity:.19;mix-blend-mode:multiply;pointer-events:none}
-.login-card{width:min(100%,1032px);display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,404px);align-items:center;gap:32px}
-.login-identity{color:var(--wine);align-self:start;padding:24px 0}
+.login-page{display:grid;place-items:center;min-height:100svh;max-width:none;padding:clamp(24px,5vw,64px);background:var(--paper)}
+.login-card{width:min(100%,960px);display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,404px);align-items:center;gap:clamp(24px,5vw,64px)}
+.login-identity{color:var(--wine);padding-block:16px}
+.login-identity::after{content:"";display:block;width:48px;border-bottom:2px solid var(--gold);margin-top:24px}
+.login-imprint{grid-column:1/-1;border-top:1px solid var(--line);padding:clamp(16px,3vw,32px) 0 0}
+.login-watermark{display:block;width:min(100%,740px);height:auto;margin-inline:auto;opacity:.22;mix-blend-mode:multiply;pointer-events:none}
 .login-chapter{margin:0 0 10px;font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
 .login-identity h1{font-size:clamp(2rem,5.3vw,4.6rem);line-height:1.02;max-width:12ch}
-.login-access{padding:clamp(24px,4vw,40px);background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px}
+.login-access{padding:clamp(24px,4vw,40px);background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px;box-shadow:0 12px 32px #3325190a}
 .login-access h2{font-size:1.75rem;margin:0 0 16px}
 .login-access>p{margin:0 0 24px;color:var(--muted);line-height:1.45}
 .login-access form{display:grid;gap:16px}
 .login-access .notice{margin:0}
 .login-access input,.login-access button{min-height:48px}
 .login-access button{margin-top:4px;font-weight:650}
+.shell{--content-gutter:clamp(20px,3.5vw,48px);grid-template-columns:224px minmax(0,1fr)}
+.shell main{padding:32px var(--content-gutter)}
+.workspace-heading{margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.workspace-heading h1{color:var(--wine);font-size:clamp(1.9rem,3vw,2.6rem);line-height:1.1}
+.workspace-heading .muted{overflow-wrap:anywhere}
+.shell aside{padding-inline:16px}
+.shell nav button[aria-current=page]{box-shadow:inset 3px 0 var(--wine)}
+.shell .toolbar{gap:8px 12px;margin-bottom:16px}
+.shell .toolbar>*{min-width:0;max-width:100%}
+.shell .panel:not(.data-panel){padding:clamp(14px,2vw,24px);margin-bottom:16px}
+.panel .data-panel{padding-top:16px}
+.data-panel h2{margin-bottom:12px}
+.grid:has(> .metric){margin-bottom:16px}
+.metric{padding:16px;margin:0;border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:6px;background:var(--surface);min-width:0}
+.metric strong{font-size:clamp(1.05rem,2.35vw,1.75rem);overflow-wrap:anywhere}
+.table-wrap{max-width:100%}
+th,td{padding:10px 12px}
+thead{background:var(--surface)}
+tbody tr:hover{background:var(--surface)}
+.form-actions,.calendar-header{flex-wrap:wrap}
+.form-fields>label{min-width:0}
+@media(prefers-reduced-motion:no-preference){
+  button{transition:background-color .16s,border-color .16s,filter .16s}
+}
+@media(max-width:760px){
+  .shell{--content-gutter:16px}
+  .shell main{padding:20px var(--content-gutter)}
+  .shell aside{padding-inline:var(--content-gutter)}
+  .workspace-heading{margin-bottom:16px;padding-bottom:12px}
+  .workspace-heading .muted{font-size:.875rem}
+  .table-wrap table{min-width:28rem}
+  .calendar-header{justify-content:start}
+}
 @media(max-width:680px){
-  .login-page{padding:24px 16px;align-items:start}
-  .login-watermark{top:122px;transform:translateX(-50%);opacity:.25}
-  .login-card{max-width:430px;grid-template-columns:minmax(0,1fr);gap:0}
-  .login-identity{min-height:clamp(178px,55vw,222px);padding:12px 4px}
-  .login-identity h1{max-width:none}
+  .login-page{padding:24px 16px}
+  .login-card{max-width:430px;grid-template-columns:minmax(0,1fr);gap:24px}
+  .login-identity{padding:0}
+  .login-identity h1{font-size:clamp(2.25rem,9.5vw,3.5rem);max-width:none}
+  .login-identity::after{margin-top:16px}
+}
+@media(max-width:499px){
+  .grid>.metric:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media print{
+  .shell main{padding:0}
+  .metric{background:white}
+  .table-wrap table{min-width:0}
 }

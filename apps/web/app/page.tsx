@@ -49,12 +49,19 @@ export default function Home() {
     catch(e){setLoginError(e instanceof Error?e.message:'Falha de autenticação.');}finally{setLogging(false);}
   }
   if(!actor)return <main className="login-page">
+    <div className="login-frame" aria-hidden="true">
+      <span>⚜︎</span><span>⚜︎</span><span>⚜︎</span><span>⚜︎</span>
+    </div>
     <div className="login-card">
       <section className="login-identity" aria-labelledby="login-title">
-        <p className="login-chapter">Capítulo nº 954 · Cuiabá</p>
-        <h1 id="login-title">Gestão Capitular</h1>
+        <img className="login-emblem" src="/brand/cabecalho-capitulo-8-de-abril.jpg" width={1287} height={389}
+          alt="Capítulo 8 de Abril nº 954, Ordem DeMolay"/>
+        <div className="login-ornament" aria-hidden="true"><span>❦</span></div>
+        <h1 id="login-title">Gestão<br/>Capitular</h1>
+        <div className="login-ornament login-ornament-end" aria-hidden="true"><span>◆</span></div>
       </section>
       <section className="login-access" aria-labelledby="access-title">
+        <div className="login-ornament" aria-hidden="true"><span>⚜︎</span></div>
         <h2 id="access-title">Acesso à gestão</h2>
         {initial?<p role="status">Verificando sessão…</p>:<form onSubmit={login} onInput={()=>{if(loginError)setLoginError('');}}>
           {loginError&&<div role="alert" className="notice error">{loginError}</div>}
@@ -64,9 +71,6 @@ export default function Home() {
           <button type="submit" disabled={logging} className="primary">{logging?'Entrando…':'Entrar'}</button>
         </form>}
       </section>
-      <div className="login-imprint" aria-hidden="true">
-        <img className="login-watermark" src="/brand/cabecalho-capitulo-8-de-abril.jpg" width={1287} height={389} alt=""/>
-      </div>
     </div>
   </main>;
   return <Workspace actor={actor} onExit={exit}/>;

@@ -96,6 +96,7 @@ textarea{resize:vertical}
 }
 .login-ornament::before,.login-ornament::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--login-gold))}
 .login-ornament::after{transform:scaleX(-1)}
+.login-demolay-mark{width:clamp(32px,3vw,46px);height:auto;flex:none}
 .login-ornament-end{width:min(52%,350px);margin-bottom:0;font-size:15px}
 .login-identity h1{font-size:clamp(3rem,6.2vw,6.3rem);line-height:.93;letter-spacing:-.045em}
 .login-access{

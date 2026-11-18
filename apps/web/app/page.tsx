@@ -56,7 +56,9 @@ export default function Home() {
       <section className="login-identity" aria-labelledby="login-title">
         <img className="login-emblem" src="/brand/cabecalho-capitulo-8-de-abril.jpg" width={1287} height={389}
           alt="Capítulo 8 de Abril nº 954, Ordem DeMolay"/>
-        <div className="login-ornament" aria-hidden="true"><span>❦</span></div>
+        <div className="login-ornament" aria-hidden="true">
+          <img className="login-demolay-mark" src="/brand/emblema-demolay.webp" width={200} height={200} alt=""/>
+        </div>
         <h1 id="login-title">Gestão<br/>Capitular</h1>
         <div className="login-ornament login-ornament-end" aria-hidden="true"><span>◆</span></div>
       </section>

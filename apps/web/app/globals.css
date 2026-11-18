@@ -48,14 +48,13 @@ td{overflow-wrap:anywhere}
 label:has(>textarea){grid-column:1/-1}
 textarea{resize:vertical}
 .brand img{border-radius:4px}
-.login-page{display:grid;place-items:center;min-height:100svh;max-width:none;padding:24px}
-.login-card{width:min(100%,900px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-.login-identity,.login-access{padding:clamp(26px,5vw,54px)}
-.login-identity{display:flex;flex-direction:column;justify-content:center;background:var(--wine);color:white;border-top:4px solid var(--gold)}
-.login-chapter{margin:0 0 12px;color:#f1d899;font-size:12px;font-weight:650;letter-spacing:.11em;text-transform:uppercase}
-.login-identity h1{font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.04;margin:0 0 24px}
-.login-identity img{display:block;width:100%;height:auto;border-radius:6px;background:white}
-.login-access{align-self:center}
+.login-page{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100svh;max-width:none;padding:32px;background:var(--paper)}
+.login-watermark{position:absolute;z-index:-1;top:calc(64% + 28px);left:50%;width:min(96%,1287px);height:auto;transform:translate(-50%,-50%);opacity:.19;mix-blend-mode:multiply;pointer-events:none}
+.login-card{width:min(100%,1032px);display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,404px);align-items:center;gap:32px}
+.login-identity{color:var(--wine);align-self:start;padding:24px 0}
+.login-chapter{margin:0 0 10px;font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.login-identity h1{font-size:clamp(2rem,5.3vw,4.6rem);line-height:1.02;max-width:12ch}
+.login-access{padding:clamp(24px,4vw,40px);background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px}
 .login-access h2{font-size:1.75rem;margin:0 0 16px}
 .login-access>p{margin:0 0 24px;color:var(--muted);line-height:1.45}
 .login-access form{display:grid;gap:16px}
@@ -63,8 +62,9 @@ textarea{resize:vertical}
 .login-access input,.login-access button{min-height:48px}
 .login-access button{margin-top:4px;font-weight:650}
 @media(max-width:680px){
-  .login-page{padding:16px;align-items:start}
-  .login-card{max-width:490px;grid-template-columns:1fr}
-  .login-identity,.login-access{padding:24px}
-  .login-identity h1{margin-bottom:16px}
+  .login-page{padding:24px 16px;align-items:start}
+  .login-watermark{top:122px;transform:translateX(-50%);opacity:.25}
+  .login-card{max-width:430px;grid-template-columns:minmax(0,1fr);gap:0}
+  .login-identity{min-height:clamp(178px,55vw,222px);padding:12px 4px}
+  .login-identity h1{max-width:none}
 }

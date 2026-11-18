@@ -49,12 +49,12 @@ export default function Home() {
     catch(e){setLoginError(e instanceof Error?e.message:'Falha de autenticação.');}finally{setLogging(false);}
   }
   if(!actor)return <main className="login-page">
+    <img className="login-watermark" src="/brand/cabecalho-capitulo-8-de-abril.jpg" width={1287} height={389}
+      alt="" aria-hidden="true" fetchPriority="high"/>
     <div className="login-card">
       <section className="login-identity" aria-labelledby="login-title">
         <p className="login-chapter">Capítulo nº 954 · Cuiabá</p>
         <h1 id="login-title">Gestão Capitular</h1>
-        <img src="/brand/cabecalho-capitulo-8-de-abril.jpg" width={1287} height={389}
-          alt="Cabeçalho institucional do Capítulo 8 de Abril" fetchPriority="high"/>
       </section>
       <section className="login-access" aria-labelledby="access-title">
         <h2 id="access-title">Acesso à gestão</h2>

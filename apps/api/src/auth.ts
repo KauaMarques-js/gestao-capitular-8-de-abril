@@ -5,7 +5,7 @@ import { hash, verify, argon2id } from 'argon2';
 import { z } from 'zod';
 import type { Request, Response } from 'express';
 import { Database } from './database';
-import { AuthRequest, audit, parse, permit, uid, conflict } from './common';
+import { type AuthRequest, audit, parse, permit, uid, conflict } from './common';
 import { Profile } from './generated/prisma/enums';
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');

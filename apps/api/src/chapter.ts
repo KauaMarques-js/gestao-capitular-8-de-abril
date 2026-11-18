@@ -2,7 +2,7 @@ import { Body, Controller, Get, Inject, Module, Param, Post, Put, Req, UseGuards
 import { z } from 'zod';
 import { AuthModule, SessionGuard } from './auth';
 import { Database } from './database';
-import { AuthRequest, audit, civil, conflict, ensureFound, optionalText, parse, permit, positiveMoney, requireDateOrder, text, today, uid } from './common';
+import { type AuthRequest, audit, civil, conflict, ensureFound, optionalText, parse, permit, positiveMoney, requireDateOrder, text, today, uid } from './common';
 import { Activity, AttendanceStatus, EventStatus, Profile } from './generated/prisma/enums';
 const managers=[Profile.MASTER_COUNCILOR,Profile.SECRETARY] as const;
 const readers=[...managers,Profile.TREASURER,Profile.ADVISOR] as const;

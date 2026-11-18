@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { Database } from './database';
 import { AuthModule, SessionGuard } from './auth';
-import { AuthRequest, audit, civil, conflict, ensureFound, optionalText, parse, permit, requireDateOrder, text, uid, today } from './common';
+import { type AuthRequest, audit, civil, conflict, ensureFound, optionalText, parse, permit, requireDateOrder, text, uid, today } from './common';
 import { Activity, Eligibility, Profile } from './generated/prisma/enums';
 
 const manager = [Profile.MASTER_COUNCILOR,Profile.SECRETARY] as const;

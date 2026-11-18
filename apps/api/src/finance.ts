@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { AuthModule, SessionGuard } from './auth';
 import { Database } from './database';
-import { AuthRequest, Actor, audit, civil, conflict, ensureFound, parse, permit, positiveMoney, signedMoney, text, today, uid } from './common';
+import { type AuthRequest, type Actor, audit, civil, conflict, ensureFound, parse, permit, positiveMoney, signedMoney, text, today, uid } from './common';
 import { Prisma } from './generated/prisma/client';
 import { Direction, EventStatus, Profile } from './generated/prisma/enums';
 

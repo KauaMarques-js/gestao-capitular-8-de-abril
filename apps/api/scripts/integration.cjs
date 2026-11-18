@@ -18,6 +18,7 @@ const base='http://127.0.0.1:3199/api/v1';
 let token='';
 const call=async(method,path,body,status=method==='POST'?201:200)=>{
   const res=await fetch(base+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+  assert.equal(res.headers.get('cache-control'),'no-store','Respostas da API privada não devem ser armazenadas em cache.');
   const out=await res.json();
   assert.equal(res.status,status,method+' '+path+' status '+res.status+' '+(out.message??''));
   return out;
@@ -114,11 +115,15 @@ const run=async()=>{
     server=spawn(process.execPath,['dist/main.js'],{cwd:resolve(root,'apps/api'),env,stdio:'inherit'});
     for(let i=0;i<50;i++){try{const response=await fetch(base+'/auth/me');if(response.status===401)break;}catch{} await new Promise(r=>setTimeout(r,200));}
     await call('GET','/auth/me',undefined,401);
+    await call('GET','/users',undefined,401);
     await login('admin@example.invalid',password);
     await call('GET','/dashboard',undefined,403);
     const master=await call('POST','/users',{email:'master@example.invalid',password,profiles:['MASTER_COUNCILOR']});
     await call('POST','/users',{email:'treasurer@example.invalid',password,profiles:['TREASURER']});
     await login('master@example.invalid',password);
+    const masterToken=token;
+    await call('GET','/users',undefined,403);
+    await call('POST','/users/access',{id:master.id,active:true,profiles:['MASTER_COUNCILOR']},403);
     await call('GET','/members/'+foreignMember,undefined,422);
     const term=await call('POST','/terms',{ordinal:'Teste',startsAt:'2026-01-01',endsAt:'2026-12-31'});
     const input={membros:[{nome_completo:'Membro sintético',identidade_demolay:'0001'},{nome_completo:'Membro sintético',identidade_demolay:'0001'}]};
@@ -186,7 +191,10 @@ const run=async()=>{
       console.log('Passagem de gestão, histórico e resumo ritualístico aprovados.');
     }
     await login('admin@example.invalid',password);
+    await call('POST','/users/access',{id:adminId,active:false,profiles:['ADMIN']},409);
     await call('POST','/users/access',{id:master.id,active:false,profiles:['MASTER_COUNCILOR']});
+    token=masterToken;
+    await call('GET','/auth/me',undefined,401);
     const unscoped=new Client({connectionString:env.DATABASE_URL});
     await unscoped.connect();
     try{assert.equal((await unscoped.query('SELECT count(*)::int AS n FROM "Member"')).rows[0].n,0);}finally{await unscoped.end();}

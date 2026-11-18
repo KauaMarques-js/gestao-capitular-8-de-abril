@@ -6,6 +6,7 @@ import { z } from 'zod';
 import type { Request, Response } from 'express';
 import { Database } from './database';
 import { type AuthRequest, audit, parse, permit, uid, conflict } from './common';
+import type { Prisma } from './generated/prisma/client';
 import { Profile } from './generated/prisma/enums';
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -68,6 +69,21 @@ export class AuthController {
 @UseGuards(SessionGuard)
 export class UsersController {
   constructor(@Inject(Database) private readonly db: Database) {}
+
+  private async requireCurrentAdmin(tx: Prisma.TransactionClient, req: AuthRequest) {
+    const session = await tx.session.findUnique({
+      where: {
+        id: req.sessionId,
+        userId: req.actor.id,
+        revokedAt: null,
+        expiresAt: { gt: new Date() },
+        user: { is: { chapterId: req.actor.chapterId, active: true, profiles: { has: Profile.ADMIN } } },
+      },
+      select: { id: true },
+    });
+    if (!session) throw new UnauthorizedException('Sessão administrativa expirada.');
+  }
+
   @Get()
   list(@Req() req: AuthRequest) {
     permit(req.actor, Profile.ADMIN);
@@ -80,6 +96,7 @@ export class UsersController {
     if (input.profiles.includes(Profile.MEMBER) && !input.memberId) throw new ForbiddenException('Vincule o irmão à conta.');
     const passwordHash = await hash(input.password,{type:argon2id});
     return this.db.scoped(req.actor.chapterId, async tx=>{
+      await this.requireCurrentAdmin(tx, req);
       if (input.memberId && !await tx.member.findUnique({where:{chapterId_id:{chapterId:req.actor.chapterId,id:input.memberId}}})) throw new ForbiddenException('Membro indisponível.');
       if (await tx.user.findUnique({where:{email:input.email}})) conflict('E-mail já cadastrado.');
       const user=await tx.user.create({data:{chapterId:req.actor.chapterId,email:input.email,passwordHash,profiles:input.profiles,memberId:input.memberId},select:{id:true,email:true,profiles:true,active:true}});
@@ -93,6 +110,7 @@ export class UsersController {
     const {id,active,profiles}=parse(z.object({id:uid,active:z.boolean(),profiles:z.array(z.enum(Profile)).min(1).transform(v=>[...new Set(v)])}).strict(),body);
     if (id===req.actor.id && (!active || !profiles.includes(Profile.ADMIN))) conflict('Não remova seu próprio acesso administrativo.');
     return this.db.scoped(req.actor.chapterId,async tx=>{
+      await this.requireCurrentAdmin(tx, req);
       const existing=await tx.user.findUnique({where:{chapterId_id:{chapterId:req.actor.chapterId,id}}});
       if (!existing) throw new ForbiddenException('Conta indisponível.');
       if(profiles.includes(Profile.MEMBER)&&!existing.memberId) conflict('Vincule um membro antes de atribuir este perfil.');

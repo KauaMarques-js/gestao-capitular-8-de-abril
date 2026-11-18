@@ -4,6 +4,7 @@ import { Module, Catch, ExceptionFilter, ArgumentsHost, HttpException } from '@n
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import helmet from 'helmet';
+import type { Request, Response, NextFunction } from 'express';
 import { DatabaseModule } from './database';
 import { AuthModule } from './auth';
 import { MembersModule } from './members';
@@ -32,6 +33,10 @@ class AppModule {}
 async function bootstrap(){
   const app=await NestFactory.create(AppModule,{logger:['log','warn','error']});
   app.use(helmet());
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
   app.enableCors({origin:process.env.WEB_ORIGIN??'http://localhost:3000',credentials:true});
   app.setGlobalPrefix('api/v1');
   app.useGlobalFilters(new SafeErrors());

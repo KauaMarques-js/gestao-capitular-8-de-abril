@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "8 de Abril",
+    "slug": "gestao-capitular",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icone.png",
+    "android": {
+      "package": "br.org.capitulo8abril.gestao"
+    },
+    "ios": {
+      "bundleIdentifier": "br.org.capitulo8abril.gestao",
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}

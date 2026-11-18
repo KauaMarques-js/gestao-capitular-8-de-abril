@@ -1,0 +1,344 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+datasource db {
+  provider = "postgresql"
+}
+
+enum Profile {
+  ADMIN
+  TREASURER
+  MASTER_COUNCILOR
+  SECRETARY
+  ADVISOR
+  MEMBER
+}
+enum Activity {
+  UNKNOWN
+  ACTIVE
+  INACTIVE
+  AWAY
+}
+enum Eligibility {
+  REVIEW
+  YES
+  NO
+}
+enum Direction {
+  INCOME
+  EXPENSE
+  TRANSFER
+  REVERSAL
+}
+enum EventStatus {
+  PLANNED
+  ACTIVE
+  CLOSED
+  CANCELLED
+}
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  JUSTIFIED
+  UNRECORDED
+}
+model Chapter {
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  number Int @unique
+  city String
+  timezone String @default("America/Cuiaba")
+  members Member[]
+  users User[]
+  terms Term[]
+  accounts Account[]
+  events Event[]
+  charges Charge[]
+  transactions LedgerTransaction[]
+  roles ChapterRole[]
+  meetings Meeting[]
+  audit AuditLog[]
+  categories Category[]
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields: [chapterId], references: [id])
+  email String @unique
+  passwordHash String
+  active Boolean @default(true)
+  profiles Profile[]
+  memberId String? @db.Uuid
+  member Member? @relation(fields: [chapterId, memberId], references: [chapterId,id])
+  sessions Session[]
+  createdAt DateTime @default(now()) @db.Timestamptz
+  @@unique([chapterId,id])
+}
+model Session {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id])
+  tokenHash String @unique
+  expiresAt DateTime @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+  revokedAt DateTime? @db.Timestamptz
+  @@index([userId])
+}
+model Member {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields: [chapterId],references:[id])
+  name String
+  identity String?
+  uf String?
+  organization String?
+  administrativeStatus String?
+  activity Activity @default(UNKNOWN)
+  sourceRole String?
+  joinedAt DateTime? @db.Date
+  leftAt DateTime? @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  users User[]
+  charges Charge[]
+  history MemberStatusHistory[]
+  eligibility MemberEligibility[]
+  assignments RoleAssignment[]
+  attendance Attendance[]
+  @@unique([chapterId,id])
+  @@unique([chapterId,identity])
+  @@index([chapterId,name])
+}
+model MemberStatusHistory {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  memberId String @db.Uuid
+  member Member @relation(fields:[chapterId,memberId],references:[chapterId,id])
+  dimension String
+  previous String?
+  next String
+  effectiveFrom DateTime @db.Date
+  reason String
+  actorId String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz
+}
+model MemberEligibility {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  memberId String @db.Uuid
+  member Member @relation(fields:[chapterId,memberId],references:[chapterId,id])
+  status Eligibility
+  effectiveFrom DateTime @db.Date
+  effectiveTo DateTime? @db.Date
+  reason String
+  actorId String @db.Uuid
+  @@index([chapterId,memberId,effectiveFrom])
+}
+model Term {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields:[chapterId],references:[id])
+  ordinal String
+  startsAt DateTime @db.Date
+  endsAt DateTime? @db.Date
+  closed Boolean @default(false)
+  assignments RoleAssignment[]
+  events Event[]
+  charges Charge[]
+  transactions LedgerTransaction[]
+  meetings Meeting[]
+  @@unique([chapterId,id])
+  @@unique([chapterId,ordinal])
+}
+model ChapterRole {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields:[chapterId],references:[id])
+  name String
+  exclusive Boolean @default(true)
+  active Boolean @default(true)
+  assignments RoleAssignment[]
+  @@unique([chapterId,id])
+  @@unique([chapterId,name])
+}
+model RoleAssignment {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  memberId String @db.Uuid
+  roleId String @db.Uuid
+  termId String @db.Uuid
+  member Member @relation(fields:[chapterId,memberId],references:[chapterId,id])
+  role ChapterRole @relation(fields:[chapterId,roleId],references:[chapterId,id])
+  term Term @relation(fields:[chapterId,termId],references:[chapterId,id])
+  startsAt DateTime @db.Date
+  endsAt DateTime? @db.Date
+  actorId String? @db.Uuid
+  @@index([chapterId,roleId,termId])
+}
+model Account {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields:[chapterId],references:[id])
+  name String
+  kind String
+  available Boolean
+  active Boolean @default(true)
+  openings AccountOpening[]
+  entries LedgerEntry[]
+  @@unique([chapterId,id])
+  @@unique([chapterId,name])
+}
+model AccountOpening {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  accountId String @db.Uuid
+  account Account @relation(fields:[chapterId,accountId],references:[chapterId,id])
+  effectiveDate DateTime @db.Date
+  amount Decimal @db.Decimal(14,2)
+  evidence String
+  actorId String @db.Uuid
+  @@unique([chapterId,accountId])
+}
+model Category {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields:[chapterId],references:[id])
+  name String
+  direction Direction
+  active Boolean @default(true)
+  transactions LedgerTransaction[]
+  @@unique([chapterId,id])
+  @@unique([chapterId,name,direction])
+}
+model Event {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields:[chapterId],references:[id])
+  termId String @db.Uuid
+  term Term @relation(fields:[chapterId,termId],references:[chapterId,id])
+  name String
+  objective String?
+  startsAt DateTime @db.Date
+  endsAt DateTime? @db.Date
+  status EventStatus @default(PLANNED)
+  revenueTarget Decimal? @db.Decimal(14,2)
+  transactions LedgerTransaction[]
+  charges Charge[]
+  @@unique([chapterId,id])
+}
+model LedgerTransaction {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields:[chapterId],references:[id])
+  termId String @db.Uuid
+  term Term @relation(fields:[chapterId,termId],references:[chapterId,id])
+  eventId String? @db.Uuid
+  event Event? @relation(fields:[chapterId,eventId],references:[chapterId,id])
+  categoryId String? @db.Uuid
+  category Category? @relation(fields:[chapterId,categoryId],references:[chapterId,id])
+  direction Direction
+  effectiveDate DateTime @db.Date
+  competence DateTime? @db.Date
+  description String
+  idempotencyKey String
+  requestHash String
+  reversalOf String? @db.Uuid
+  original LedgerTransaction? @relation("Reversals",fields:[chapterId,reversalOf],references:[chapterId,id])
+  reversals LedgerTransaction[] @relation("Reversals")
+  entries LedgerEntry[]
+  allocations PaymentAllocation[]
+  actorId String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz
+  @@unique([chapterId,id])
+  @@unique([chapterId,idempotencyKey])
+  @@unique([chapterId,reversalOf])
+  @@index([chapterId,effectiveDate])
+}
+model LedgerEntry {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  transactionId String @db.Uuid
+  accountId String @db.Uuid
+  transaction LedgerTransaction @relation(fields:[chapterId,transactionId],references:[chapterId,id])
+  account Account @relation(fields:[chapterId,accountId],references:[chapterId,id])
+  amount Decimal @db.Decimal(14,2)
+  @@index([chapterId,accountId])
+}
+model Charge {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields:[chapterId],references:[id])
+  memberId String @db.Uuid
+  member Member @relation(fields:[chapterId,memberId],references:[chapterId,id])
+  termId String @db.Uuid
+  term Term @relation(fields:[chapterId,termId],references:[chapterId,id])
+  eventId String? @db.Uuid
+  event Event? @relation(fields:[chapterId,eventId],references:[chapterId,id])
+  kind String
+  competence DateTime @db.Date
+  dueDate DateTime @db.Date
+  amount Decimal @db.Decimal(14,2)
+  cancelled Boolean @default(false)
+  allocations PaymentAllocation[]
+  adjustments ChargeAdjustment[]
+  @@unique([chapterId,id])
+  @@index([chapterId,memberId,competence])
+}
+model ChargeAdjustment {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chargeId String @db.Uuid
+  charge Charge @relation(fields:[chapterId,chargeId],references:[chapterId,id])
+  delta Decimal @db.Decimal(14,2)
+  reason String
+  actorId String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz
+}
+model PaymentAllocation {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chargeId String @db.Uuid
+  charge Charge @relation(fields:[chapterId,chargeId],references:[chapterId,id])
+  transactionId String @db.Uuid
+  transaction LedgerTransaction @relation(fields:[chapterId,transactionId],references:[chapterId,id])
+  amount Decimal @db.Decimal(14,2)
+  @@unique([chapterId,transactionId,chargeId])
+}
+model Meeting {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields:[chapterId],references:[id])
+  termId String @db.Uuid
+  term Term @relation(fields:[chapterId,termId],references:[chapterId,id])
+  date DateTime @db.Date
+  category String
+  summary String?
+  attendance Attendance[]
+  @@unique([chapterId,id])
+}
+model Attendance {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  meetingId String @db.Uuid
+  meeting Meeting @relation(fields:[chapterId,meetingId],references:[chapterId,id])
+  memberId String @db.Uuid
+  member Member @relation(fields:[chapterId,memberId],references:[chapterId,id])
+  status AttendanceStatus
+  reason String?
+  actorId String @db.Uuid
+  @@unique([chapterId,meetingId,memberId])
+}
+model AuditLog {
+  id String @id @default(uuid()) @db.Uuid
+  chapterId String @db.Uuid
+  chapter Chapter @relation(fields:[chapterId],references:[id])
+  actorId String? @db.Uuid
+  action String
+  entity String
+  entityId String? @db.Uuid
+  details Json?
+  createdAt DateTime @default(now()) @db.Timestamptz
+  @@index([chapterId,createdAt])
+}

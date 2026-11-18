@@ -1,0 +1,2 @@
+ALTER TABLE "Meeting" ADD COLUMN "summary" TEXT;
+ALTER TABLE "RoleAssignment" ALTER COLUMN "actorId" DROP NOT NULL;

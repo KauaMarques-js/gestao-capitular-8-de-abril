@@ -1,0 +1,37 @@
+# Segredos e dados internos
+.env*
+!.env.example
+.npmrc
+membroscap8.md
+membros-importacao.json
+private-data/
+uploads/
+comprovantes/
+backups/
+*.dump
+*.backup
+*.bak
+*.pem
+*.key
+*.pfx
+*.p12
+*.log
+*.tmp
+
+# Dependências e artefatos locais
+node_modules/
+.tools/
+.next/
+dist/
+.expo/
+coverage/
+*.tsbuildinfo
+/apps/api/src/generated/
+/apps/web/next-env.d.ts
+.DS_Store
+Thumbs.db
+
+# Material de trabalho interno e cópias locais de identidade
+/docs/
+/assets/cabecalho-capitulo-8-de-abril.jpg
+/apps/mobile/assets/cabecalho.jpg

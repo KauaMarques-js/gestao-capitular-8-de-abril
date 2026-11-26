@@ -32,6 +32,8 @@ coverage/
 Thumbs.db
 
 # Material de trabalho interno e cópias locais de identidade
-/docs/
+/docs/*
+!/docs/plano-melhorias.md
 /assets/cabecalho-capitulo-8-de-abril.jpg
 /apps/mobile/assets/cabecalho.jpg
+.vercel
